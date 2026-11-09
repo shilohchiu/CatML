@@ -23,13 +23,13 @@ open Lang
 %token FIRST
 %token SECOND
 %token ARROW
+%token DOT
 
 %nonassoc IN
 %nonassoc ELSE
 %left EQUALS
 %left PLUS
 %left TIMES
-
 %right FUN
 
 %start <Lang.expr> prog
@@ -62,4 +62,6 @@ expr:
   | FIRST; e { First(e) }
   (* second *)
   | SECOND; e { Second(e) }
+  (* fix *)
+  | FIX; f=ID; DOT; x=ID; ARROW; e=expr {Fix(f,x,e)}
   ;
