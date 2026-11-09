@@ -54,5 +54,10 @@ expr:
   (* fun *)
   | FUN; x = ID; ARROW; e=expr {Fun(x,e)}
   (* application *)
+  | e1 = expr; e2 = expr { App(e1, e2) }
   (* fix *)
+  (* first *)
+  | FIRST; e { First(e) }
+  (* second *)
+  | SECOND; e { Second(e) }
   ;
