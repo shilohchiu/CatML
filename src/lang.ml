@@ -61,7 +61,7 @@ let rec subst (x, v, e) : expr =
       then Fun(y, e1)
       else Fun(y, subst(x,v,e1))
   (* subst in App *)
-  | App(e1, e2) -> failwith "App not yet implemented"
+  | App(e1, e2) -> App(subst(x,v,e1), subst(x,v,e2))
   (* subst in Fix *)
   | Fix(f, y, e1) ->
       if x = y || x = f
