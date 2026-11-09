@@ -276,6 +276,18 @@ let rec type_of_expr (g, e) : arith_type option =
     | Some t1, Some t2 -> Some (PAIR(t1,t2))
     | _ -> None
   end
+  (* Type of First *)
+  | First e1 -> 
+    begin match type_of_expr (g,e1) with
+    | Some (PAIR (t1, _)) -> Some t1
+    | _ -> None
+    end
+  (* Type of Second *)
+  | First e1 -> 
+    begin match type_of_expr (g,e1) with
+    | Some (PAIR (_, t2)) -> Some t2
+    | _ -> None
+    end
   (* Type of Fun *)
   | Fun(x, e1) -> failwith "Fix not yet implemented"
     (* begin match (type_of_expr(extend(x,g,),e1)) with
