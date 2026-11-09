@@ -24,6 +24,7 @@ rule read =
   | "Then" { THEN }
   | "Else" { ELSE }
   | "Fun" { FUN }
+  | "->" { ARROW }
   | "Fix" { FIX }
   | "First" { FIRST }
   | "Second" { SECOND }
