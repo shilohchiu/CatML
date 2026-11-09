@@ -242,11 +242,26 @@ let rec type_of_expr (g, e) : arith_type option =
     | _, _, _ -> None
     end
   (* Type of Pair *)
-  | Pair(e1, e2) -> failwith "Pair not yet implemented"
+  | Pair(e1, e2) -> 
+    begin match (type_of_expr (g,e1) , type_of_expr (g,e2)) with
+    | Some t1, Some t2 -> Some (PAIR(t1,t2))
+    | _ -> None
+  end
   (* Type of Fun *)
-  | Fun(x, e1) -> failwith "Fun not yet implemented"
+  | Fun(x, e1) -> failwith "Fix not yet implemented"
+    (* begin match (type_of_expr(extend(x,g,),e1)) with
+    | (* TODO: broken *)
+    | _ -> None
+    end *)
   (* Type of App *)
-  | App(e1, e2) -> failwith "App not yet implemented"
+  | App(e1, e2) -> begin match (type_of_expr (g,e1), type_of_expr(g,e2)) with 
+  | Some t, Some t2 -> 
+    begin match t with
+      | PAIR(t1,t') -> if t1 = t2 then Some t' else None
+      | _ -> None
+  end
+  | _ -> None
+  end
   (* Type of Fix *)
   | Fix(f, x, e1) -> failwith "Fix not yet implemented"
 
