@@ -50,7 +50,7 @@ let rec subst (x, v, e) : expr =
   | Equal(e1,e2) -> Equal(subst(x,v,e1), subst(x,v,e2))
   | If(e0,e1,e2) -> If(subst(x,v,e0), subst(x,v,e1), subst(x,v,e2))
   (* subst in Pair *)
-  | Pair(e1, e2) -> failwith "Pair not yet implemented"
+  | Pair(e1, e2) -> Pair(subst()) (*failwith "Pair not yet implemented"*)
   (* subst in Fun *)
   | Fun(x, e1) -> failwith "Fun not yet implemented"
   (* subst in App *)

@@ -30,6 +30,8 @@ open Lang
 %left PLUS
 %left TIMES
 
+%right FUN
+
 %start <Lang.expr> prog
 
 %%
