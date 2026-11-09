@@ -59,9 +59,9 @@ expr:
   | e1 = expr; e2 = expr { App(e1, e2) }
   (* fix *)
   (* first *)
-  | FIRST; e { First(e) }
+  | FIRST; e = expr { First(e) }
   (* second *)
-  | SECOND; e { Second(e) }
+  | SECOND; e = expr { Second(e) }
   (* fix *)
   | FIX; f=ID; DOT; x=ID; ARROW; e=expr {Fix(f,x,e)}
   ;
