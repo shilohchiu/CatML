@@ -283,7 +283,7 @@ let rec type_of_expr (g, e) : arith_type option =
     | _ -> None
     end
   (* Type of Second *)
-  | First e1 -> 
+  | Second e1 -> 
     begin match type_of_expr (g,e1) with
     | Some (PAIR (_, t2)) -> Some t2
     | _ -> None
