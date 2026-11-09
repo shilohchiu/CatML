@@ -17,6 +17,12 @@ open Lang
 %token THEN
 %token ELSE
 %token EOF
+%token COMMA
+%token FUN
+%token FIX
+%token FIRST
+%token SECOND
+%token ARROW
 
 %nonassoc IN
 %nonassoc ELSE
@@ -43,4 +49,10 @@ expr:
   | LET; x = ID; EQUALS; e1 = expr; IN; e2 = expr   { Let (x, e1, e2) }
   | IF; e1 = expr; THEN; e2 = expr; ELSE; e3 = expr { If (e1, e2, e3) }
   | LPAREN; e=expr; RPAREN {e}
+  (* pair *)
+  | LPAREN; e1=expr; COMMA; e2=expr; RPAREN {Pair(e1,e2)}
+  (* fun *)
+  | FUN; x = ID; ARROW; e=expr {Fun(x,e)}
+  (* application *)
+  (* fix *)
   ;
