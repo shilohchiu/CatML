@@ -15,6 +15,8 @@ type expr =
      (* pairs; functions; and recursive functions *)
      | Pair of expr * expr
      | Fun of var * expr
+     | First of expr
+     | Second of expr
      | Fix of var * var * expr
      | App of expr * expr
 
@@ -144,11 +146,38 @@ let rec step (e : expr) : step_result =
       | NotReducible -> if is_val e1 then Step(subst(x,e1,e2)) else NotReducible
       end
   (* Step for Pair *)
-  | Pair(e1, e2) -> failwith "Pair not yet implemented"
+  (*    Contextual reduction *)
+  | Pair (e1, e2) ->
+      begin match step e1 with
+      | Step e1' -> Step (Pair (e1', e2))
+      | NotReducible ->
+          begin match step e2 with
+          | Step e2' -> Step (Pair (e1, e2'))
+          | NotReducible -> NotReducible
+          end
+      end
+  (* Computational reduction for First and Second *)
+  | First (Pair (e1, e2)) -> Step (e1)
+  | First _ -> NotReducible;
+  | Second (Pair (e1, e2)) -> Step (e2)
+  | Second _ -> NotReducible;
   (* Step for Fun *)
-  | Fun(x, e1) -> failwith "Fun not yet implemented"
+  | Fun _ -> NotReducible
   (* Step for App *)
-  | App(e1, e2) -> failwith "App not yet implemented"
+  | App(Fun(x, e1), e2) ->
+  (*    Contextual reduction R *)
+      begin match step e2 with
+      | Step e2' -> Step (App(Fun(x, e1), e2'))
+      | NotReducible ->
+  (*    Computational reduction *)
+          if is_val e2 then Step (subst(x, e2, e1)) else NotReducible
+      end
+  (*    Contextual reduction L *)
+  | App(e1, e2) -> 
+      begin match step e1 with
+      | Step e1' -> Step (App (e1', e2))
+      | NotReducible -> NotReducible
+      end
   (* Step for Fix *)
   | Fix(f, x, e1) -> failwith "Fix not yet implemented"
 
@@ -295,6 +324,8 @@ let rec string_of_expr e = match e with
                        " Else " ^ (string_of_expr e3)
   (* String of Pair *)
   | Pair(e1, e2) -> failwith "Pair not yet implemented"
+  | First e1 -> failwith "First not yet implemented"
+  | Second e2 -> failwith "Second not yet implemented"
   (* String of Fun *)
   | Fun(x, e1) -> failwith "Fun not yet implemented"
   (* String of App *)
