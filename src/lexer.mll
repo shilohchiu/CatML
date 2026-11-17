@@ -28,6 +28,8 @@ rule read =
   | "Fix" { FIX }
   | "First" { FIRST }
   | "Second" { SECOND }
+  | "Int" { INT_TYPE }
+  | "Bool" { BOOL_TYPE }
   | "," { COMMA }
   | id { ID (Lexing.lexeme lexbuf) }
   | int { INT (int_of_string (Lexing.lexeme lexbuf)) }
