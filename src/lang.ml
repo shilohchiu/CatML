@@ -292,11 +292,11 @@ let rec type_of_expr (g, e) : arith_type option =
     | _ -> None
     end
   (* Type of Fun *)
-  | Fun(t, x, e1) -> failwith "Fix not yet implemented"
-    (* begin match (type_of_expr(extend(x,g,),e1)) with
-    | (* TODO: broken *)
+  | Fun(t, x, e1) ->
+    begin match (type_of_expr (extend (g,x,t),e1)) with
+    | Some t1 -> if t1 = t then Some (FUN(t,t1)) else None
     | _ -> None
-    end *)
+    end
   (* Type of App *)
   | App(e1, e2) ->
   begin match (type_of_expr (g,e1), type_of_expr(g,e2)) with 
