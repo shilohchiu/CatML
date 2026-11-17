@@ -188,7 +188,7 @@ let rec step (e : expr) : step_result =
       | NotReducible ->
           (*    Contextual reduction R *)
           begin match step e2 with
-          | Step e2' -> Step (App (Fun (t, x, e1), e2'))
+          | Step e2' -> Step (App (e1, e2'))
           | NotReducible ->
               (*    Computational reduction *)
               if is_val e2 then
