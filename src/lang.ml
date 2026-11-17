@@ -308,7 +308,12 @@ let rec type_of_expr (g, e) : arith_type option =
     | _ -> None
   end
   (* Type of Fix *)
-  | Fix(t, f, x, e1) -> failwith "Fix not yet implemented"
+  | Fix(FUN(t1, t2), f, x, e) ->
+    let g' = extend(extend(g, x, t1), f, FUN(t1, t2)) in
+    begin match type_of_expr (g', e) with
+    | Some t2' -> if t2 = t2' then Some (FUN(t1, t2)) else None
+    | None -> None
+    end
 
 
 (********************************************)
