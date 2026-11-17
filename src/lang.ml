@@ -4,10 +4,10 @@
 *)
 type var = string
 
-type typ =
-    | INT | BOOL
-    | PAIR of typ * typ
-    | FUN of typ * typ
+type arith_type =
+  | INT | BOOL
+  | PAIR of arith_type * arith_type
+  | FUN of arith_type * arith_type
 
 type expr =
      (* boolean expression forms *)
@@ -20,10 +20,10 @@ type expr =
      | Var of var | Let of var * expr * expr
      (* pairs; functions; and recursive functions *)
      | Pair of expr * expr
-     | Fun of typ * var * expr
+     | Fun of arith_type * var * expr
      | First of expr
      | Second of expr
-     | Fix of typ * var * var * expr
+     | Fix of arith_type * var * var * expr
      | App of expr * expr
 
 
@@ -206,11 +206,6 @@ let rec multistep e = match step e with
 (*****************)
 (* Type checking *)
 (*****************)
-
-type arith_type =
-  | INT | BOOL
-  | PAIR of arith_type * arith_type
-  | FUN of arith_type * arith_type
 
 (* Define a type to represent finite maps/typing contexts *)
 type context = (var * arith_type) list
