@@ -33,13 +33,12 @@ open Lang
 
 %nonassoc IN
 %nonassoc ELSE
+%left ARROW
 
 %left FIRST SECOND
 
 %left LET IF FUN FIX
 %left ID INT TRUE FALSE LPAREN
-
-%left ARROW
 
 %left EQUALS
 %left PLUS
