@@ -65,7 +65,7 @@ expr:
   (* pair *)
   | LPAREN; e1=expr; COMMA; e2=expr; RPAREN {Pair(e1,e2)}
   (* fun *)
-  | FUN; x = ID; ARROW; e=expr {Fun(x,e)}
+  | FUN; t = typ; x = ID; ARROW; e=expr {Fun(t, x,e)}
   (* application *)
   | e1 = expr; e2 = expr { App(e1, e2) } %prec APP 
 
@@ -75,5 +75,5 @@ expr:
   (* second *)
   | SECOND; e = expr { Second(e) }
   (* fix *)
-  | FIX; f=ID; DOT; x=ID; ARROW; e=expr {Fix(f,x,e)}
+  | FIX; t=typ; f=ID; DOT; x=ID; ARROW; e=expr {Fix(t,f,x,e)}
   ;

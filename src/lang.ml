@@ -3,6 +3,12 @@
    ----------------------
 *)
 type var = string
+
+type typ =
+    | INT | BOOL
+    | PAIR of typ * typ
+    | FUN of typ * typ
+
 type expr =
      (* boolean expression forms *)
      | Bool of bool | And of expr * expr | Or of expr * expr | Not of expr
@@ -14,12 +20,11 @@ type expr =
      | Var of var | Let of var * expr * expr
      (* pairs; functions; and recursive functions *)
      | Pair of expr * expr
-     | Fun of var * expr
+     | Fun of typ * var * expr
      | First of expr
      | Second of expr
-     | Fix of var * var * expr
+     | Fix of typ * var * var * expr
      | App of expr * expr
-
 
 
 (*
@@ -32,6 +37,7 @@ let rec is_val e = match e with
    | Bool _ -> true
    | Pair (e1, e2) -> (is_val e1) && (is_val e2)
    | Fun _ -> true 
+   | Fix _ -> true
    | _ -> false
 
 (*************************)
@@ -56,17 +62,17 @@ let rec subst (x, v, e) : expr =
   | First e1 -> First(subst(x,v,e1))
   | Second e1 -> Second(subst(x,v,e1))
   (* subst in Fun *)
-  | Fun(y, e1) ->
+  | Fun(t, y, e1) ->
       if x = y
-      then Fun(y, e1)
-      else Fun(y, subst(x,v,e1))
+      then Fun(t, y, e1)
+      else Fun(t, y, subst(x,v,e1))
   (* subst in App *)
   | App(e1, e2) -> App(subst(x,v,e1), subst(x,v,e2))
   (* subst in Fix *)
-  | Fix(f, y, e1) ->
+  | Fix(t, f, y, e1) ->
       if x = y || x = f
-      then Fun(y, e1)
-      else Fun(y, subst(x,v,e1))
+      then Fun(t, y, e1)
+      else Fun(t, y, subst(x,v,e1))
 
 type step_result = Step of expr | NotReducible
 (* 
@@ -166,10 +172,10 @@ let rec step (e : expr) : step_result =
   (* Step for Fun *)
   | Fun _ -> NotReducible
   (* Step for App *)
-  | App(Fun(x, e1), e2) ->
+  | App(Fun(t, x, e1), e2) ->
   (*    Contextual reduction R *)
       begin match step e2 with
-      | Step e2' -> Step (App(Fun(x, e1), e2'))
+      | Step e2' -> Step (App(Fun(t, x, e1), e2'))
       | NotReducible ->
   (*    Computational reduction *)
           if is_val e2 then Step (subst(x, e2, e1)) else NotReducible
@@ -181,7 +187,7 @@ let rec step (e : expr) : step_result =
       | NotReducible -> NotReducible
       end
   (* Step for Fix *)
-  | Fix(f, x, e1) -> failwith "Fix not yet implemented"
+  | Fix(t, f, x, e1) -> failwith "Fix not yet implemented"
 
 
 (*
@@ -291,29 +297,28 @@ let rec type_of_expr (g, e) : arith_type option =
     | _ -> None
     end
   (* Type of Fun *)
-  | Fun(x, e1) -> failwith "Fix not yet implemented"
+  | Fun(t, x, e1) -> failwith "Fix not yet implemented"
     (* begin match (type_of_expr(extend(x,g,),e1)) with
     | (* TODO: broken *)
     | _ -> None
     end *)
   (* Type of App *)
-  | App(e1, e2) -> begin match (type_of_expr (g,e1), type_of_expr(g,e2)) with 
-  | Some t, Some t2 -> 
+  | App(e1, e2) ->
+  begin match (type_of_expr (g,e1), type_of_expr(g,e2)) with 
+    | Some t, Some t2 -> 
     begin match t with
       | PAIR(t1,t') -> if t1 = t2 then Some t' else None
       | _ -> None
-  end
+     end
+  (* Type of Fix *)
   | _ -> None
   end
-  (* Type of Fix *)
-  | Fix(f, x, e1) -> failwith "Fix not yet implemented"
-
+  | Fix(t, f, x, e1) -> failwith "Fix not yet implemented"
 
 
 (********************************************)
 (* Utility functions for working with ARITH *)
 (********************************************)
-
 
 
 (*
@@ -341,11 +346,11 @@ let rec string_of_expr e = match e with
   | First e1 -> failwith "First not yet implemented"
   | Second e2 -> failwith "Second not yet implemented"
   (* String of Fun *)
-  | Fun(x, e1) -> failwith "Fun not yet implemented"
+  | Fun(t, x, e1) -> failwith "Fun not yet implemented"
   (* String of App *)
   | App(e1, e2) -> failwith "App not yet implemented"
   (* String of Fix *)
-  | Fix(f, x, e1) -> failwith "Fix not yet implemented"
+  | Fix(t, f, x, e1) -> failwith "Fix not yet implemented"
 
 
 (*
