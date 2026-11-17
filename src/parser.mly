@@ -24,13 +24,17 @@ open Lang
 %token SECOND
 %token ARROW
 %token DOT
+%token APP
+
 
 %nonassoc IN
 %nonassoc ELSE
+%nonassoc ARROW
+
+%left APP
 %left EQUALS
 %left PLUS
 %left TIMES
-%right FUN
 
 %start <Lang.expr> prog
 
@@ -54,9 +58,9 @@ expr:
   (* pair *)
   | LPAREN; e1=expr; COMMA; e2=expr; RPAREN {Pair(e1,e2)}
   (* fun *)
-  | FUN; x = ID; ARROW; e=expr {Fun(x,e)}
+  | FUN; x = ID; type= ARROW; e=expr {Fun(x,e)}
   (* application *)
-  | e1 = expr; e2 = expr { App(e1, e2) }
+  | e1 = expr; APP; e2 = expr { App(e1, e2) }
   (* fix *)
   (* first *)
   | FIRST; e = expr { First(e) }
@@ -65,3 +69,10 @@ expr:
   (* fix *)
   | FIX; f=ID; DOT; x=ID; ARROW; e=expr {Fix(f,x,e)}
   ;
+
+typ:
+  | INT_TYPE { INT }
+  | BOOL_TYPE { BOOL }
+  | typ1; TIMES; typ2; tau = typ { PAIR(typ1,typ2) }
+  | typ; ARROW; typ; tau = typ { FUN(typ1,typ2) }
+  | LPAREN; typ; RPAREN { typ }
