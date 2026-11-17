@@ -171,23 +171,28 @@ let rec step (e : expr) : step_result =
   | Second _ -> NotReducible;
   (* Step for Fun *)
   | Fun _ -> NotReducible
+  (* Step for Fix *)
+  | Fix(t, f, x, e1) -> NotReducible
   (* Step for App *)
-  | App(Fun(t, x, e1), e2) ->
-  (*    Contextual reduction R *)
-      begin match step e2 with
-      | Step e2' -> Step (App(Fun(t, x, e1), e2'))
-      | NotReducible ->
-  (*    Computational reduction *)
-          if is_val e2 then Step (subst(x, e2, e1)) else NotReducible
-      end
-  (*    Contextual reduction L *)
   | App(e1, e2) -> 
+  (*   Contextual reduction L *)
       begin match step e1 with
       | Step e1' -> Step (App (e1', e2))
-      | NotReducible -> NotReducible
+      | NotReducible ->
+  (*    Contextual reduction R *)
+        begin match step e2 with
+        | Step e2' -> Step (App(Fun(t, x, e1), e2'))
+        | NotReducible ->
+    (*    Computational reduction *)
+          if is_val e2 then
+            begin match e1 with
+            | Fix (t, f, x, e) -> Step (subst(f, e1, subst(x, e2, e)))
+            | Fun (t, x, e) -> Step (subst(x, e2, e))
+            | _ -> NotReducible
+            end
+          else NotReducible
+        end
       end
-  (* Step for Fix *)
-  | Fix(t, f, x, e1) -> failwith "Fix not yet implemented"
 
 
 (*
