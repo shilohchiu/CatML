@@ -25,12 +25,23 @@ open Lang
 %token ARROW
 %token DOT
 
+(* This token is only used to indicate precedence rules *)
+%token APP
+
 %nonassoc IN
 %nonassoc ELSE
 %left EQUALS
 %left PLUS
 %left TIMES
-%right FUN
+
+%left FIRST SECOND
+
+%left LET IF FUN FIX
+%left ID INT TRUE FALSE LPAREN
+
+%left APP
+
+%left ARROW
 
 %start <Lang.expr> prog
 
@@ -56,7 +67,8 @@ expr:
   (* fun *)
   | FUN; x = ID; ARROW; e=expr {Fun(x,e)}
   (* application *)
-  | e1 = expr; e2 = expr { App(e1, e2) }
+  | e1 = expr; e2 = expr { App(e1, e2) } %prec APP 
+
   (* fix *)
   (* first *)
   | FIRST; e = expr { First(e) }
