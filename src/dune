@@ -1,5 +1,5 @@
 (library (name CatML))
 
-(menhir (modules parser))
+(menhir (modules parser) (explain true))
 
 (ocamllex lexer)

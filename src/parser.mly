@@ -27,6 +27,9 @@ open Lang
 %token APP
 
 
+(* This token is only used to indicate precedence rules *)
+%token APP
+
 %nonassoc IN
 %nonassoc ELSE
 %nonassoc ARROW
@@ -35,6 +38,18 @@ open Lang
 %left EQUALS
 %left PLUS
 %left TIMES
+<<<<<<< HEAD
+=======
+
+%left FIRST SECOND
+
+%left LET IF FUN FIX
+%left ID INT TRUE FALSE LPAREN
+
+%left APP
+
+%left ARROW
+>>>>>>> 7fee4eb7a15845c176f28425846017f7411b3a5e
 
 %start <Lang.expr> prog
 
@@ -58,16 +73,16 @@ expr:
   (* pair *)
   | LPAREN; e1=expr; COMMA; e2=expr; RPAREN {Pair(e1,e2)}
   (* fun *)
-  | FUN; x = ID; type= ARROW; e=expr {Fun(x,e)}
+  | FUN; t = typ; x = ID; ARROW; e=expr {Fun(t, x,e)}
   (* application *)
-  | e1 = expr; APP; e2 = expr { App(e1, e2) }
+  | e1 = expr; e2 = expr { App(e1, e2) } %prec APP 
   (* fix *)
   (* first *)
   | FIRST; e = expr { First(e) }
   (* second *)
   | SECOND; e = expr { Second(e) }
   (* fix *)
-  | FIX; f=ID; DOT; x=ID; ARROW; e=expr {Fix(f,x,e)}
+  | FIX; t=typ; f=ID; DOT; x=ID; ARROW; e=expr {Fix(t,f,x,e)}
   ;
 
 typ:
