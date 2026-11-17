@@ -301,13 +301,13 @@ let rec type_of_expr (g, e) : arith_type option =
   | App(e1, e2) ->
   begin match (type_of_expr (g,e1), type_of_expr(g,e2)) with 
     | Some t, Some t2 -> 
-    begin match t with
-      | PAIR(t1,t') -> if t1 = t2 then Some t' else None
+      begin match t with
+      | FUN(t1,t') -> if t1 = t2 then Some t' else None
       | _ -> None
-     end
-  (* Type of Fix *)
-  | _ -> None
+      end
+    | _ -> None
   end
+  (* Type of Fix *)
   | Fix(t, f, x, e1) -> failwith "Fix not yet implemented"
 
 
