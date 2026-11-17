@@ -24,7 +24,8 @@ open Lang
 %token SECOND
 %token ARROW
 %token DOT
-%token APP
+%token BOOL_TYPE
+%token INT_TYPE
 
 
 (* This token is only used to indicate precedence rules *)
@@ -32,9 +33,7 @@ open Lang
 
 %nonassoc IN
 %nonassoc ELSE
-%nonassoc ARROW
 
-%left APP
 %left EQUALS
 %left PLUS
 %left TIMES
@@ -81,9 +80,9 @@ expr:
   | FIX; t=typ; f=ID; DOT; x=ID; ARROW; e=expr {Fix(t,f,x,e)}
   ;
 
-typ:
+arith_type:
   | INT_TYPE { INT }
   | BOOL_TYPE { BOOL }
-  | typ1; TIMES; typ2; tau = typ { PAIR(typ1,typ2) }
-  | typ; ARROW; typ; tau = typ { FUN(typ1,typ2) }
-  | LPAREN; typ; RPAREN { typ }
+  | t1=arith_type; TIMES; t2=arith_type; { PAIR(t1,t2) }
+  | t1=arith_type; ARROW; t2=arith_type; { FUN(t1,t2) }
+  | LPAREN; t=arith_type; RPAREN { t }
