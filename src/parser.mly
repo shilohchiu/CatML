@@ -38,8 +38,6 @@ open Lang
 %left EQUALS
 %left PLUS
 %left TIMES
-<<<<<<< HEAD
-=======
 
 %left FIRST SECOND
 
@@ -49,8 +47,6 @@ open Lang
 %left APP
 
 %left ARROW
->>>>>>> 7fee4eb7a15845c176f28425846017f7411b3a5e
-
 %start <Lang.expr> prog
 
 %%
