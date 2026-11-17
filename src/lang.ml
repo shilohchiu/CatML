@@ -368,6 +368,12 @@ let rec pretty_trace e stepper =
     | NotReducible -> Printf.printf "  (Bad, Stuck Expression)\n"; flush stdout
     | Step e' -> Printf.printf "->\n"; flush stdout; pretty_trace e' stepper
 
+let rec execute e =
+  if (is_val e) then Printf.printf "%s\n" (string_of_expr e) else
+  match step e with
+  | NotReducible -> Printf.printf "(Bad, Stuck Expression)"
+  | Step e' -> execute e'
+
 (*
   stepper : expr -> ()
   in : AST [[e]]
