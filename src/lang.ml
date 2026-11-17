@@ -324,6 +324,13 @@ let rec type_of_expr (g, e) : arith_type option =
 (* Utility functions for working with ARITH *)
 (********************************************)
 
+let rec string_of_type t = 
+  match t with 
+  | BOOL -> "bool"
+  | INT -> "int"
+  | PAIR (t1, t2) -> let s1 = string_of_type t1 in let s2 = string_of_type t2 in "(" ^ s1 ^ "," ^ s2 ^ ")"
+  | FUN (t1, t2) -> let s1 = string_of_type t1 in let s2 = string_of_type t2 in "(" ^ s1 ^ "->" ^ s2 ^ ")"
+
 (*
   string_of_expr : expr -> string
   in : An expression AST [[e]].
@@ -347,15 +354,15 @@ let rec string_of_expr e =
       "If " ^ string_of_expr e1 ^ " Then " ^ string_of_expr e2 ^ " Else "
       ^ string_of_expr e3
   (* String of Pair *)
-  | Pair (e1, e2) -> failwith "Pair not yet implemented"
-  | First e1 -> failwith "First not yet implemented"
-  | Second e2 -> failwith "Second not yet implemented"
+  | Pair (e1, e2) -> "(" ^ string_of_expr e1 ^ "," ^ string_of_expr e2 ^ ")"
+  | First e1 -> "First " ^ string_of_expr e1;
+  | Second e2 -> "Second " ^ string_of_expr e2;
   (* String of Fun *)
-  | Fun (t, x, e1) -> failwith "Fun not yet implemented"
+  | Fun (t, x, e1) -> "Fun " ^  "(" ^ string_of_expr (Var(x)) ^ " : " ^ string_of_type t ^ ") -> "  ^ string_of_expr e1;
   (* String of App *)
-  | App (e1, e2) -> failwith "App not yet implemented"
-  (* String of Fix *)
-  | Fix (t, f, x, e1) -> failwith "Fix not yet implemented"
+  | App (e1, e2) -> string_of_expr e1 ^ " " ^ string_of_expr e2
+  (* String of Fix *) (* Fix : type f . x -> expression *)
+  | Fix (t, f, x, e1) -> "Fix " ^ " : " ^ (string_of_type t) ^ (string_of_expr (Var(f))) ^ " . " ^ string_of_expr (Var(x)) ^ " -> "  ^ string_of_expr e1
 
 (*
   pretty_trace : expr -> bool -> unit

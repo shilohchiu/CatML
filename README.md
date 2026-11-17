@@ -75,14 +75,14 @@ In the `examples` directory I have included two sample CatML programs. You shoul
 
 ## How to interact with a CatML program
 
-TODO
+
 
 
 # Reflection Questions
 
 1. If you worked as a group, list all the group members.
 
-TODO
+Rustum Zia, Shiloh Chiu
 
 2. Did you use generative AI to assist you in implementing this project? If so, briefly explain how you used it and for which components.
 
@@ -98,4 +98,8 @@ TODO
 
 5. Any feedback on the structure of this assignment?
 
-TODO
+- More explanation with dune/menhir would have been good! (`%prec` especially)
+
+- Add the specification of function type variables in given CatML pdf.
+
+- `examples` with functions don't include type specification 
