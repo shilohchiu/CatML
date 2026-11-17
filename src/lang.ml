@@ -314,6 +314,7 @@ let rec type_of_expr (g, e) : arith_type option =
     | Some t2' -> if t2 = t2' then Some (FUN(t1, t2)) else None
     | None -> None
     end
+  | Fix _ -> None
 
 
 (********************************************)
