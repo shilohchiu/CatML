@@ -2,7 +2,7 @@
 
 TODO: Update this README and fill out the reflection questions.
 
-This repository contains a (template) implementation of CatML, an ML variant used at UVM for CS3250.
+This repository contains Rustum and Shiloh's implementation of CatML, an ML variant used at UVM for CS3250.
 
 ## Building this repository with `dune`
 

@@ -7,10 +7,19 @@ type var = string
 type arith_type =
   | INT
   | BOOL
+  | UNIT
   | PAIR of arith_type * arith_type
   | FUN of arith_type * arith_type
 
+
 type expr =
+  (* mutable refs *)
+  | Loc of var
+  | Assignment of expr * expr
+  | Ref of expr
+  | Deref of expr
+  (* unit *)
+  | Unit
   (* boolean expression forms *)
   | Bool of bool
   | And of expr * expr
@@ -34,6 +43,12 @@ type expr =
   | Fix of arith_type * var * var * expr
   | App of expr * expr
 
+(* Define a type to represent finite store *)
+type store = (var * expr) list
+
+(* empty_store : store *)
+let empty_store : store = []
+
 (*
   is_val : expr -> bool
   in : AST [[e]]
@@ -43,6 +58,7 @@ let rec is_val e =
   match e with
   | Int _ -> true
   | Bool _ -> true
+  | Unit -> true
   | Pair (e1, e2) -> is_val e1 && is_val e2
   | Fun _ -> true
   | Fix _ -> true
@@ -79,7 +95,15 @@ let rec subst (x, v, e) : expr =
   | Fix (t, f, y, e1) ->
       if x = y || x = f then Fun (t, y, e1) else Fun (t, y, subst (x, v, e1))
 
-type step_result = Step of expr | NotReducible
+type step_result = Step of expr * store | NotReducible
+
+
+let rec store_lookup (s, l) : expr option =
+  match s with
+  | [] -> None
+  | (y, v) :: s' -> if l = y then Some v else store_lookup (s', l)
+
+let extend_store (s, l, v) : store = (l, v) :: s
 
 (*
    step : expr -> step_result
@@ -87,78 +111,95 @@ type step_result = Step of expr | NotReducible
    out : An expression [[e']] if e -> e' in the operational semantics;
          if no such [[e']] exists, returns [[NotReducible]]
 *)
-let rec step (e : expr) : step_result =
+let rec step (e : expr) (s : store) : step_result =
   match e with
-  | Bool _ | Int _ -> NotReducible
-  | Not (Bool b) -> Step (Bool (not b))
+  | Assignment(Loc(l),e2) ->
+    begin match store_lookup(s, l) with
+      | Some v -> Step(Unit, extend_store(s, l, v))
+      | NotReducible -> NotReducible
+    end
+  | Assignment (e1, e2) -> 
+    begin match step e1 s with
+      | Step (e1', s') -> Step (Assignment(e1',e2),s')
+      | NotReducible -> 
+          begin match step e2 s with 
+          | Step(e2',s') -> Step(Assignment(e1,e2'),s')
+          | NotReducible -> NotReducible
+      end
+      end
+  | Loc(l) -> NotReducible
+  | Deref (e1) -> NotReducible
+  | Ref (e1) -> NotReducible
+  | Bool _ | Int _ | Unit -> NotReducible
+  | Not (Bool b) -> Step (Bool (not b), s)
   | Not e1 ->
-      begin match step e1 with
-      | Step e1' -> Step (Not e1')
+      begin match step e1 s with
+      | Step(e1',s) -> Step (Not e1', s)
       | NotReducible -> NotReducible
       end
   | And (Bool b1, Bool b2) -> Step (Bool (b1 && b2))
   | And (e1, e2) ->
-      begin match step e1 with
-      | Step e1' -> Step (And (e1', e2))
+      begin match step e1 s with
+      | Step(e1',s') -> Step (And(e1', e2), s')
       | NotReducible ->
-          begin match step e2 with
-          | Step e2' -> Step (And (e1, e2'))
+          begin match step e2 s with
+          | Step(e2',s') -> Step (And (e1, e2'),s')
           | NotReducible -> NotReducible
           end
       end
-  | Or (Bool b1, Bool b2) -> Step (Bool (b1 || b2))
+  | Or (Bool b1, Bool b2) -> Step (Bool (b1 || b2), s)
   | Or (e1, e2) ->
-      begin match step e1 with
-      | Step e1' -> Step (Or (e1', e2))
+      begin match step e1 s with
+      | Step(e1',s') -> Step (Or (e1', e2),s')
       | NotReducible ->
-          begin match step e2 with
-          | Step e2' -> Step (Or (e1, e2'))
+          begin match step e2 s with
+          | Step(e2',s') -> Step (Or (e1, e2'),s')
           | NotReducible -> NotReducible
           end
       end
-  | Plus (Int n1, Int n2) -> Step (Int (n1 + n2))
+  | Plus (Int n1, Int n2) -> Step (Int (n1 + n2),s)
   | Plus (e1, e2) ->
-      begin match step e1 with
-      | Step e1' -> Step (Plus (e1', e2))
+      begin match step e1 s with
+      | Step (e1',s') -> Step (Plus (e1', e2),s')
       | NotReducible ->
-          begin match step e2 with
-          | Step e2' -> Step (Plus (e1, e2'))
+          begin match step e2 s with
+          | Step(e2',s') -> Step (Plus (e1, e2'),s')
           | NotReducible -> NotReducible
           end
       end
-  | Mult (Int n1, Int n2) -> Step (Int (n1 * n2))
+  | Mult (Int n1, Int n2) -> Step (Int (n1 * n2),s)
   | Mult (e1, e2) ->
-      begin match step e1 with
-      | Step e1' -> Step (Mult (e1', e2))
+      begin match step e1 s with
+      | Step (e1',s') -> Step (Mult (e1', e2),s)
       | NotReducible ->
-          begin match step e2 with
-          | Step e2' -> Step (Mult (e1, e2'))
+          begin match step e2 s with
+          | Step (e2', s') -> Step (Mult (e1, e2'),s')
           | NotReducible -> NotReducible
           end
       end
-  | Equal (Int n1, Int n2) -> Step (Bool (n1 = n2))
+  | Equal (Int n1, Int n2) -> Step (Bool (n1 = n2),s)
   | Equal (e1, e2) ->
-      begin match step e1 with
-      | Step e1' -> Step (Equal (e1', e2))
+      begin match step e1 s with
+      | Step(e1',s') -> Step (Equal (e1', e2),s')
       | NotReducible ->
-          begin match step e2 with
-          | Step e2' -> Step (Equal (e1, e2'))
+          begin match step e2 s with
+          | Step(e2',s') -> Step (Equal (e1, e2'),s')
           | NotReducible -> NotReducible
           end
       end
-  | If (Bool true, e1, _) -> Step e1
-  | If (Bool false, _, e2) -> Step e2
+  | If (Bool true, e1, _) -> Step (e1,s)
+  | If (Bool false, _, e2) -> Step (e2,s)
   | If (e1, e2, e3) ->
-      begin match step e1 with
-      | Step e1' -> Step (If (e1', e2, e3))
+      begin match step e1 s with
+      | Step(e1',s') -> Step (If (e1', e2, e3),s')
       | NotReducible -> NotReducible
       end
   | Var _ -> NotReducible
   | Let (x, e1, e2) ->
-      begin match step e1 with
-      | Step e1' -> Step (Let (x, e1', e2))
+      begin match step e1 s with
+      | Step(e1',s') -> Step (Let (x, e1', e2),s')
       | NotReducible ->
-          if is_val e1 then Step (subst (x, e1, e2)) else NotReducible
+          if is_val e1 then Step (subst (x, e1, e2),s) else NotReducible
       end
   (* Step for Pair *)
   (*    Contextual reduction *)
@@ -363,6 +404,7 @@ let rec string_of_expr e =
   | App (e1, e2) -> string_of_expr e1 ^ " " ^ string_of_expr e2
   (* String of Fix *) (* Fix : type f . x -> expression *)
   | Fix (t, f, x, e1) -> "Fix " ^ " : " ^ (string_of_type t) ^ (string_of_expr (Var(f))) ^ " . " ^ string_of_expr (Var(x)) ^ " -> "  ^ string_of_expr e1
+
 
 (*
   pretty_trace : expr -> bool -> unit
