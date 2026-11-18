@@ -424,7 +424,7 @@ let rec string_of_expr e =
   | Assignment(e1,e2) -> string_of_expr e1 ^ " := " ^ string_of_expr e2
   | Ref(e) -> "Ref (" ^ string_of_expr e ^ ")"
   | Deref(e) -> "Deref (" ^ string_of_expr e ^ ")"
-  | Loc l -> l
+  | Loc l -> "Loc " ^ string_of_int l
   | Var x -> x
   | Let (x, e1, e2) ->
       "Let " ^ x ^ " = " ^ string_of_expr e1 ^ " In " ^ string_of_expr e2
