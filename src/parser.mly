@@ -38,13 +38,14 @@ open Lang
 %left FIRST SECOND
 
 %left LET IF FUN FIX
-%left ID INT TRUE FALSE LPAREN
 
 %left EQUALS
 %left PLUS
 %left TIMES
 
 %left APP
+
+%nonassoc ID INT TRUE FALSE LPAREN
 
 %start <Lang.expr> prog
 
