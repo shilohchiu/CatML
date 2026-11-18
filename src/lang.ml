@@ -16,7 +16,7 @@ type arith_type =
 
 type expr =
   (* mutable refs *)
-  | Loc of var
+  | Loc of addr
   | Assignment of expr * expr
   | Ref of expr
   | Deref of expr
@@ -140,8 +140,18 @@ let rec step (e : expr) (s : store) : step_result =
       end
     end
   | Loc(l) -> NotReducible
-  | Deref (e1) -> NotReducible
-  | Ref (e1) -> NotReducible
+  | Deref(Loc(l)) -> begin match store_lookup(s, l) with
+      | Some v -> Step(v, s)
+      | None -> NotReducible
+    end
+  | Deref (e1) -> begin match step e1 s with
+    | Step(e1',s') -> Step(Deref(e1'),s')
+    | _ -> NotReducible
+  end
+  | Ref (e1) -> begin match step e1 s with
+    | Step(e1',s') -> Step(Ref(e1'),s')
+    | _ -> NotReducible
+  end
   | Bool _ | Int _ | Unit -> NotReducible
   | Not (Bool b) -> Step (Bool (not b), s)
   | Not e1 ->
