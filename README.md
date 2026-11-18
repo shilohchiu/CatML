@@ -86,11 +86,20 @@ Rustum Zia, Shiloh Chiu
 
 2. Did you use generative AI to assist you in implementing this project? If so, briefly explain how you used it and for which components.
 
-TODO
+No.
 
 3. Did you make any design decisions that we should know about?
 
-TODO
+Fix and Fun require type annotations like follows:
+
+```ocaml
+Fun Int x -> x + x
+```
+
+```ocaml
+Fix (Int -> Int) f.x -> x
+```
+
 
 4. Did you implement any of the extra credit features? Briefly summarize your work.
 
