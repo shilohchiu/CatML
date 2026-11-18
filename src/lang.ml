@@ -46,7 +46,7 @@ type expr =
   | App of expr * expr
 
 (* Define a type to represent finite store *)
-type store = (var * expr) list * addr
+type store = (addr * expr) list * addr
 
 (* empty_store : store *)
 let empty_store : store = ([], 1)
@@ -150,7 +150,7 @@ let rec step (e : expr) (s : store) : step_result =
   end
   | Ref (e1) -> begin match step e1 s with
     | Step(e1',s') -> Step(Ref(e1'),s')
-    | _ -> NotReducible
+    | _ -> let (l,s') = new_loc(s) in Step(Loc(l), extend_store(s',l,e1))
   end
   | Bool _ | Int _ | Unit -> NotReducible
   | Not (Bool b) -> Step (Bool (not b), s)
