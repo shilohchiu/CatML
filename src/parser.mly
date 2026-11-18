@@ -98,4 +98,5 @@ arith_type:
   | BOOL_TYPE { BOOL }
   | t1=arith_type; TIMES; t2=arith_type; { PAIR(t1,t2) }
   | t1=arith_type; ARROW; t2=arith_type; { FUN(t1,t2) }
+  | REF; t=arith_type { REF (t)  }
   | LPAREN; t=arith_type; RPAREN { t }
