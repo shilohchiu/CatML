@@ -75,15 +75,15 @@ In the `examples` directory I have included two sample CatML programs. You shoul
 
 ## How to interact with a CatML program
 
-STEPS:
+### STEPS:
 
-1. run `dune utop`
-2. `open CatML.Main;;`
-3. `open CatML.Lang;;`
+1. run `dune utop` in terminal
+2. `open CatML.Main;;` in dune utop
+3. `open CatML.Lang;;` in dune utop
 4. To run:
    a. **FILE**: `run "<path>/<to>/<filename>";;` will read a `.catml` file and run it.
 
-   b. **STRING**: `run_string "<string written in CatML>";;` will read a `.catml` file and run it.
+   b. **STRING**: `run_string "<string written in CatML>";;` will read a string and run it. (Note that `run` calls `run_string`)
 
 
 

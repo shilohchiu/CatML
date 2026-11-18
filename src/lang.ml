@@ -405,10 +405,10 @@ let rec string_of_type t =
 *)
 let rec string_of_expr e =
   match e with
-  | Unit -> "unit"
+  | Unit -> "Unit"
   | Assignment(e1,e2) -> string_of_expr e1 ^ " := " ^ string_of_expr e2
-  | Ref(e) -> "ref (" ^ string_of_expr e ^ ")"
-  | Deref(e) -> "deref (" ^ string_of_expr e ^ ")"
+  | Ref(e) -> "Ref (" ^ string_of_expr e ^ ")"
+  | Deref(e) -> "Deref (" ^ string_of_expr e ^ ")"
   | Loc l -> l
   | Var x -> x
   | Let (x, e1, e2) ->
