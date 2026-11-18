@@ -38,15 +38,18 @@ open Lang
 %nonassoc ELSE
 %left ARROW
 
-%left FIRST SECOND
-
 %left LET IF FUN FIX
+%left SEMICOLON
 
+%left ASSIGNMENT
 %left EQUALS
 %left PLUS
 %left TIMES
 
+%left FIRST SECOND REF DEREF
+
 %left APP
+
 
 %nonassoc ID INT TRUE FALSE LPAREN
 
