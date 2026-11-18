@@ -46,7 +46,7 @@ type expr =
   | App of expr * expr
 
 (* Define a type to represent finite store *)
-type store = (var * expr) list * int
+type store = (var * expr) list * addr
 
 (* empty_store : store *)
 let empty_store : store = ([], 1)
