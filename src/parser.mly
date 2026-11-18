@@ -85,6 +85,12 @@ expr:
   | SECOND; e = expr { Second(e) }
   (* fix *)
   | FIX; t=arith_type; f=ID; DOT; x=ID; ARROW; e=expr {Fix(t,f,x,e)}
+  (* Mutable refs *)
+  | REF; e = expr { Ref(e) }
+  | DEREF; e = expr { Deref(e) }
+  | e1 = expr; ASSIGNMENT; e2 = expr { Assignment(e1, e2) }
+  (* Syntax sugar of e1;e2 *)
+  | e1 = expr; SEMICOLON; e2 = expr { Let("<ghost>", e1, e2) }
   ;
 
 arith_type:
