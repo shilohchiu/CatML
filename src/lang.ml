@@ -10,6 +10,7 @@ type arith_type =
   | UNIT
   | PAIR of arith_type * arith_type
   | FUN of arith_type * arith_type
+  | REF of arith_type
 
 
 type expr =
@@ -285,6 +286,21 @@ let extend (g, x, tp) : context = (x, tp) :: g
 
 let rec type_of_expr (g, e) : arith_type option =
   match e with
+  | Ref e1 ->
+    begin match type_of_expr (g, e1) with
+    | Some t -> Some (REF t)
+    | None -> None
+    end
+  | Deref e1 ->
+    begin match type_of_expr (g, e1) with
+    | Some (REF t) -> Some t
+    | _ -> None
+    end
+  | Assignment (e1, e2) ->
+    begin match (type_of_expr (g, e1), type_of_expr (g, e2)) with
+    | (Some(REF t1), t2) -> Some UNIT
+    | _ -> None
+    end
   | Var x -> lookup (g, x)
   | Let (x, e1, e2) ->
       begin match type_of_expr (g, e1) with
