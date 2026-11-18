@@ -71,6 +71,11 @@ let rec is_val e =
 (* Define substitution *)
 let rec subst (x, v, e) : expr =
   match e with
+  | Assignment(e1,e2) -> Assignment(subst(x,v,e1),subst(x,v,e2))
+  | Ref(e1) -> Ref(subst(x,v,e1))
+  | Deref(e2) -> Deref(subst(x,v,e2))
+  | Loc _ -> e
+  | Unit -> Unit
   | Var y -> if x = y then v else Var y
   | Let (y, e1, e2) ->
       Let (y, subst (x, v, e1), if x = y then e2 else subst (x, v, e2))
@@ -126,7 +131,7 @@ let rec step (e : expr) (s : store) : step_result =
           | Step(e2',s') -> Step(Assignment(e1,e2'),s')
           | NotReducible -> NotReducible
       end
-      end
+    end
   | Loc(l) -> NotReducible
   | Deref (e1) -> NotReducible
   | Ref (e1) -> NotReducible
@@ -137,7 +142,7 @@ let rec step (e : expr) (s : store) : step_result =
       | Step(e1',s) -> Step (Not e1', s)
       | NotReducible -> NotReducible
       end
-  | And (Bool b1, Bool b2) -> Step (Bool (b1 && b2))
+  | And (Bool b1, Bool b2) -> Step (Bool (b1 && b2), s)
   | And (e1, e2) ->
       begin match step e1 s with
       | Step(e1',s') -> Step (And(e1', e2), s')
@@ -371,6 +376,7 @@ let rec string_of_type t =
   | INT -> "int"
   | PAIR (t1, t2) -> let s1 = string_of_type t1 in let s2 = string_of_type t2 in "(" ^ s1 ^ "," ^ s2 ^ ")"
   | FUN (t1, t2) -> let s1 = string_of_type t1 in let s2 = string_of_type t2 in "(" ^ s1 ^ "->" ^ s2 ^ ")"
+  | UNIT -> "unit"
 
 (*
   string_of_expr : expr -> string
@@ -413,28 +419,28 @@ let rec string_of_expr e =
   side effects : Pretty prints execution trace of e. Blocks on keystroke
   between reductions if stepper is on.
 *)
-let rec pretty_trace e stepper =
+let rec pretty_trace e s stepper =
   Printf.printf "%s" (string_of_expr e);
   if stepper then ignore (read_line ()) else ();
   if is_val e then (
     Printf.printf "\n";
     flush stdout)
   else
-    match step e with
+    match step e s with
     | NotReducible ->
         Printf.printf "  (Bad, Stuck Expression)\n";
         flush stdout
-    | Step e' ->
+    | Step (e', s') ->
         Printf.printf "->\n";
         flush stdout;
-        pretty_trace e' stepper
+        pretty_trace e' s stepper
 
-let rec execute e =
+let rec execute e s =
   if is_val e then Printf.printf "%s\n" (string_of_expr e)
   else
-    match step e with
+    match step e s with
     | NotReducible -> Printf.printf "(Bad, Stuck Expression)"
-    | Step e' -> execute e'
+    | Step (e',s') -> execute e' s'
 
 (*
   stepper : expr -> ()
@@ -443,7 +449,7 @@ let rec execute e =
   side effects : Pretty prints execution trace of e. Blocks on keystroke
   between reductions.
 *)
-let rec stepper e = pretty_trace e true
+let rec stepper e s = pretty_trace e s true
 
 (*
   tracer : expr -> ()
@@ -451,4 +457,4 @@ let rec stepper e = pretty_trace e true
   out : ()
   side effects : Pretty prints execution trace of e.
 *)
-let rec tracer e = pretty_trace e false
+let rec tracer e s = pretty_trace e s false
