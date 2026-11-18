@@ -112,7 +112,7 @@ let rec store_lookup ((s, counter), l) : expr option =
   | (y, v) :: s' -> if l = y then Some v else store_lookup ((s', counter), l)
 
 let extend_store ((s, counter), l, v) : store =
-  ((l, v) :: s, counter + 1)
+  ((l, v) :: s, counter)
 
 let new_loc ((s, counter) : store) : (addr * store) =
   (counter, (s, counter + 1))
