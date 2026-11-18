@@ -116,7 +116,7 @@ let rec step (e : expr) (s : store) : step_result =
   | Assignment(Loc(l),e2) ->
     begin match store_lookup(s, l) with
       | Some v -> Step(Unit, extend_store(s, l, v))
-      | NotReducible -> NotReducible
+      | None -> NotReducible
     end
   | Assignment (e1, e2) -> 
     begin match step e1 s with
@@ -204,18 +204,18 @@ let rec step (e : expr) (s : store) : step_result =
   (* Step for Pair *)
   (*    Contextual reduction *)
   | Pair (e1, e2) ->
-      begin match step e1 with
-      | Step e1' -> Step (Pair (e1', e2))
+      begin match step e1 s with
+      | Step(e1',s') -> Step (Pair (e1', e2),s')
       | NotReducible ->
-          begin match step e2 with
-          | Step e2' -> Step (Pair (e1, e2'))
+          begin match step e2 s with
+          | Step(e2',s') -> Step (Pair (e1, e2'),s')
           | NotReducible -> NotReducible
           end
       end
   (* Computational reduction for First and Second *)
-  | First (Pair (e1, e2)) -> Step e1
+  | First (Pair (e1, e2)) -> Step (e1,s)
   | First _ -> NotReducible
-  | Second (Pair (e1, e2)) -> Step e2
+  | Second (Pair (e1, e2)) -> Step (e2,s)
   | Second _ -> NotReducible
   (* Step for Fun *)
   | Fun _ -> NotReducible
@@ -224,18 +224,18 @@ let rec step (e : expr) (s : store) : step_result =
   (* Step for App *)
   | App (e1, e2) ->
       (*   Contextual reduction L *)
-      begin match step e1 with
-      | Step e1' -> Step (App (e1', e2))
+      begin match step e1 s with
+      | Step (e1',s') -> Step (App (e1', e2),s')
       | NotReducible ->
           (*    Contextual reduction R *)
-          begin match step e2 with
-          | Step e2' -> Step (App (e1, e2'))
+          begin match step e2 s with
+          | Step (e2',s') -> Step (App (e1, e2'),s')
           | NotReducible ->
               (*    Computational reduction *)
               if is_val e2 then
                 begin match e1 with
-                | Fix (t, f, x, e) -> Step (subst (f, e1, subst (x, e2, e)))
-                | Fun (t, x, e) -> Step (subst (x, e2, e))
+                | Fix (t, f, x, e) -> Step (subst (f, e1, subst (x, e2, e)),s)
+                | Fun (t, x, e) -> Step (subst (x, e2, e),s)
                 | _ -> NotReducible
                 end
               else NotReducible
@@ -247,8 +247,8 @@ let rec step (e : expr) (s : store) : step_result =
    in : AST [[e]]
    out : [[e']] such that e ->* e' -/-> in the operational semantics
 *)
-let rec multistep e =
-  match step e with Step e' -> multistep e' | NotReducible -> e
+let rec multistep e s =
+  match step e s with Step (e',s') -> multistep e' s' | NotReducible -> e
 
 (*****************)
 (* Type checking *)
