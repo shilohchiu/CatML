@@ -11,3 +11,8 @@ let run_string (s: string) =
   | None -> Printf.printf "Error! Type checking failed!"
   | Some _ -> execute expr
 
+let string_of_file (file_name : string) : string = 
+  In_channel.with_open_text file_name In_channel.input_all
+
+let run (file_name : string) =
+  run_string (string_of_file file_name)
