@@ -17,6 +17,10 @@ rule read =
   | "+" { PLUS }
   | "(" { LPAREN }
   | ")" { RPAREN }
+  | "Ref" { REF }
+  | "!" { DEREF}
+  | ":=" { ASSIGNMENT }
+  | ";" { SEMICOLON }
   | "Let" { LET }
   | "=" { EQUALS }
   | "In" { IN }

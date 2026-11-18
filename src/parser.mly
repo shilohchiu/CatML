@@ -26,7 +26,10 @@ open Lang
 %token DOT
 %token BOOL_TYPE
 %token INT_TYPE
-
+%token REF
+%token DEREF
+%token ASSIGNMENT
+%token SEMICOLON
 
 (* This token is only used to indicate precedence rules *)
 %token APP
