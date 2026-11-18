@@ -291,6 +291,8 @@ let extend (g, x, tp) : context = (x, tp) :: g
 
 let rec type_of_expr (g, e) : arith_type option =
   match e with
+  | Loc _ -> None (* We shouldn't encounter Loc during typing stage *)
+  | Unit -> Some UNIT
   | Ref e1 ->
     begin match type_of_expr (g, e1) with
     | Some t -> Some (REF t)
