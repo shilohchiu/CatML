@@ -3,6 +3,7 @@
    ----------------------
 *)
 type var = string
+type addr = int
 
 type arith_type =
   | INT
@@ -45,10 +46,10 @@ type expr =
   | App of expr * expr
 
 (* Define a type to represent finite store *)
-type store = (var * expr) list
+type store = (var * expr) list * int
 
 (* empty_store : store *)
-let empty_store : store = []
+let empty_store : store = ([], 1)
 
 (*
   is_val : expr -> bool
@@ -105,12 +106,16 @@ let rec subst (x, v, e) : expr =
 type step_result = Step of expr * store | NotReducible
 
 
-let rec store_lookup (s, l) : expr option =
+let rec store_lookup ((s, counter), l) : expr option =
   match s with
   | [] -> None
-  | (y, v) :: s' -> if l = y then Some v else store_lookup (s', l)
+  | (y, v) :: s' -> if l = y then Some v else store_lookup ((s', counter), l)
 
-let extend_store (s, l, v) : store = (l, v) :: s
+let extend_store ((s, counter), l, v) : store =
+  ((l, v) :: s, counter + 1)
+
+let new_loc ((s, counter) : store) : (addr * store) =
+  (counter, (s, counter + 1))
 
 (*
    step : expr -> step_result
