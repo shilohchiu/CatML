@@ -393,6 +393,7 @@ let rec string_of_type t =
   | PAIR (t1, t2) -> let s1 = string_of_type t1 in let s2 = string_of_type t2 in "(" ^ s1 ^ "," ^ s2 ^ ")"
   | FUN (t1, t2) -> let s1 = string_of_type t1 in let s2 = string_of_type t2 in "(" ^ s1 ^ "->" ^ s2 ^ ")"
   | UNIT -> "unit"
+  | REF t -> "ref (" ^ string_of_type t ^ ")"
 
 (*
   string_of_expr : expr -> string
@@ -401,6 +402,11 @@ let rec string_of_type t =
 *)
 let rec string_of_expr e =
   match e with
+  | Unit -> "unit"
+  | Assignment(e1,e2) -> string_of_expr e1 ^ " := " ^ string_of_expr e2
+  | Ref(e) -> "ref (" ^ string_of_expr e ^ ")"
+  | Deref(e) -> "deref (" ^ string_of_expr e ^ ")"
+  | Loc l -> l
   | Var x -> x
   | Let (x, e1, e2) ->
       "Let " ^ x ^ " = " ^ string_of_expr e1 ^ " In " ^ string_of_expr e2
