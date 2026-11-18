@@ -63,6 +63,7 @@ let rec is_val e =
   | Pair (e1, e2) -> is_val e1 && is_val e2
   | Fun _ -> true
   | Fix _ -> true
+  | Ref _ -> true
   | _ -> false
 
 (*************************)

@@ -80,7 +80,10 @@ STEPS:
 1. run `dune utop`
 2. `open CatML.Main;;`
 3. `open CatML.Lang;;`
-4. `run "<path>/<to>/<filename>";;`
+4. To run:
+   a. **FILE**: `run "<path>/<to>/<filename>";;` will read a `.catml` file and run it.
+
+   b. **STRING**: `run_string "<string written in CatML>";;` will read a `.catml` file and run it.
 
 
 
@@ -109,7 +112,7 @@ Fix (Int -> Int) f.x -> x
 
 4. Did you implement any of the extra credit features? Briefly summarize your work.
 
-TODO
+**MUTABLE REFERENCES!!!**: syntactic sugar where we don't need to implement the semicolon in the lexer
 
 5. Any feedback on the structure of this assignment?
 
