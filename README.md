@@ -75,6 +75,12 @@ In the `examples` directory I have included two sample CatML programs. You shoul
 
 ## How to interact with a CatML program
 
+STEPS:
+
+1. run `dune utop`
+2. `open CatML.Main;;`
+3. `open CatML.Lang;;`
+4. `run "<path>/<to>/<filename>";;`
 
 
 
