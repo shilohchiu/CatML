@@ -39,7 +39,7 @@ open Lang
 %left ARROW
 
 %left LET IF FUN FIX
-%left SEMICOLON
+%right SEMICOLON
 
 %left ASSIGNMENT
 %left EQUALS
