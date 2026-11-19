@@ -65,6 +65,7 @@ let rec is_val e =
   | Fun _ -> true
   | Fix _ -> true
   | Ref _ -> true
+  | Loc _ -> true
   | _ -> false
 
 (*************************)
