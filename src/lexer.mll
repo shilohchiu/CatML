@@ -34,6 +34,7 @@ rule read =
   | "Second" { SECOND }
   | "Int" { INT_TYPE }
   | "Bool" { BOOL_TYPE }
+  | "Not" { NOT }
   | "," { COMMA }
   | "." { DOT }
   | id { ID (Lexing.lexeme lexbuf) }

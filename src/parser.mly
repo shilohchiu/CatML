@@ -12,6 +12,7 @@ open Lang
 %token RPAREN
 %token LET
 %token EQUALS
+%token NOT
 %token IN
 %token IF
 %token THEN
@@ -46,7 +47,7 @@ open Lang
 %left PLUS
 %left TIMES
 
-%left FIRST SECOND REF DEREF
+%left FIRST SECOND REF DEREF NOT
 
 %left APP
 
@@ -82,6 +83,7 @@ expr:
   (* fix *)
   (* first *)
   | FIRST; e = expr { First(e) }
+  | NOT; e = expr { Not(e) }
   (* second *)
   | SECOND; e = expr { Second(e) }
   (* fix *)
