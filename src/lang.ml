@@ -126,18 +126,21 @@ let new_loc ((s, counter) : store) : (addr * store) =
 *)
 let rec step (e : expr) (s : store) : step_result =
   match e with
-  | Assignment(Loc(l),e2) ->
-    begin match store_lookup(s, l) with
-      | Some v -> Step(Unit, extend_store(s, l, v))
-      | None -> NotReducible
-    end
   | Assignment (e1, e2) -> 
     begin match step e1 s with
       | Step (e1', s') -> Step (Assignment(e1',e2),s')
       | NotReducible -> 
           begin match step e2 s with 
           | Step(e2',s') -> Step(Assignment(e1,e2'),s')
-          | NotReducible -> NotReducible
+          | NotReducible ->
+              begin match e1 with
+              | Loc(l) ->
+                begin match store_lookup(s, l) with
+                  | Some v -> Step(Unit, extend_store(s, l, e2))
+                  | None -> NotReducible
+                end
+              | _ -> NotReducible
+              end
       end
     end
   | Loc(l) -> NotReducible
@@ -460,8 +463,12 @@ let rec string_of_expr e =
   side effects : Pretty prints execution trace of e. Blocks on keystroke
   between reductions if stepper is on.
 *)
-let rec pretty_trace e s stepper =
+let rec pretty_trace e (s: store) stepper =
   Printf.printf "%s" (string_of_expr e);
+  let (arr, _) = s in
+  Printf.printf "\nstore: ";
+  List.iter (fun (x,e) -> Printf.printf "%i->%s " (x) (string_of_expr e)) arr;
+
   if stepper then ignore (read_line ()) else ();
   if is_val e then (
     Printf.printf "\n";
@@ -474,7 +481,7 @@ let rec pretty_trace e s stepper =
     | Step (e', s') ->
         Printf.printf "->\n";
         flush stdout;
-        pretty_trace e' s stepper
+        pretty_trace e' s' stepper
 
 let rec execute e s =
   if is_val e then Printf.printf "%s\n" (string_of_expr e)
