@@ -71,6 +71,7 @@ expr:
   | e1 = expr; PLUS;   e2 = expr { Plus(e1, e2) }
   | LET; x = ID; EQUALS; e1 = expr; IN; e2 = expr   { Let (x, e1, e2) }
   | IF; e1 = expr; THEN; e2 = expr; ELSE; e3 = expr { If (e1, e2, e3) }
+  | LPAREN; RPAREN { Unit }
   | LPAREN; e=expr; RPAREN {e}
   (* pair *)
   | LPAREN; e1=expr; COMMA; e2=expr; RPAREN {Pair(e1,e2)}
@@ -99,4 +100,5 @@ arith_type:
   | t1=arith_type; TIMES; t2=arith_type; { PAIR(t1,t2) }
   | t1=arith_type; ARROW; t2=arith_type; { FUN(t1,t2) }
   | REF; t=arith_type { REF (t)  }
+  | LPAREN; RPAREN { UNIT }
   | LPAREN; t=arith_type; RPAREN { t }

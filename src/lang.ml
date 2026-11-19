@@ -489,7 +489,7 @@ let rec execute e s =
   side effects : Pretty prints execution trace of e. Blocks on keystroke
   between reductions.
 *)
-let rec stepper e s = pretty_trace e s true
+let rec stepper e = pretty_trace e empty_store true
 
 (*
   tracer : expr -> ()
@@ -497,4 +497,4 @@ let rec stepper e s = pretty_trace e s true
   out : ()
   side effects : Pretty prints execution trace of e.
 *)
-let rec tracer e s = pretty_trace e s false
+let rec tracer e = pretty_trace e empty_store false
