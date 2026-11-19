@@ -1,0 +1,6 @@
+Let x = Ref True In
+Let flip = Fun () _ -> x := Not (!x) In
+  flip () ;
+  flip () ;
+  flip () ;
+  !x
