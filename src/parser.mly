@@ -48,11 +48,9 @@ open Lang
 %left TIMES
 
 %left FIRST SECOND REF DEREF NOT
-
+%nonassoc ID INT TRUE FALSE LPAREN VAR
 %left APP
 
-
-%nonassoc ID INT TRUE FALSE LPAREN
 
 %start <Lang.expr> prog
 
