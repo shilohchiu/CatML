@@ -2,6 +2,8 @@
    CatML Abstract Syntax
    ----------------------
 *)
+module IntMap = Map.Make(Int);;
+
 type var = string
 type addr = int
 
@@ -46,21 +48,20 @@ type expr =
   | App of expr * expr
 
 (* Define a type to represent finite store *)
-type store = (addr * expr) list * addr
+type store = expr IntMap.t
 
 (* empty_store : store *)
-let empty_store : store = ([], 1)
+let empty_store : store = IntMap.empty
 
-let rec store_lookup ((s, counter), l) : expr option =
-  match s with
-  | [] -> None
-  | (y, v) :: s' -> if l = y then Some v else store_lookup ((s', counter), l)
+let rec store_lookup (s, i) : expr =
+  IntMap.find i s
 
-let extend_store ((s, counter), l, v) : store =
-  ((l, v) :: s, counter)
+let store_new_loc ((s : store), value) : addr * store =
+  let location = IntMap.cardinal s in
+  (location, IntMap.add location value s)
 
-let new_loc ((s, counter) : store) : (addr * store) =
-  (counter, (s, counter + 1))
+let store_set_loc ((s : store), l, v) : store =
+  IntMap.update l (Option.map (fun _ -> v)) s
 
 (*
   is_val : expr -> bool
@@ -133,27 +134,21 @@ let rec step (e : expr) (s : store) : step_result =
           | Step(e2',s') -> Step(Assignment(e1,e2'),s')
           | NotReducible ->
               begin match e1 with
-              | Loc(l) ->
-                begin match store_lookup(s, l) with
-                  | Some v -> Step(Unit, extend_store(s, l, e2))
-                  | None -> NotReducible
-                end
+              | Loc(l) -> Step(Unit, store_set_loc(s, l, e2))
               | _ -> NotReducible
               end
       end
     end
   | Loc(l) -> NotReducible
-  | Deref(Loc(l)) -> begin match store_lookup(s, l) with
-      | Some v -> Step(v, s)
-      | None -> NotReducible
-    end
+  | Deref(Loc(l)) -> Step(store_lookup(s, l), s)
   | Deref (e1) -> begin match step e1 s with
     | Step(e1',s') -> Step(Deref(e1'),s')
     | _ -> NotReducible
   end
   | Ref (e1) -> begin match step e1 s with
     | Step(e1',s') -> Step(Ref(e1'),s')
-    | _ -> let (l,s') = new_loc(s) in Step(Loc(l), extend_store(s',l,e1))
+    | _ -> let (l, s) = store_new_loc(s, e1) in
+        Step(Loc(l), s)
   end
   | Bool _ | Int _ | Unit -> NotReducible
   | Not (Bool b) -> Step (Bool (not b), s)
@@ -464,9 +459,8 @@ let rec string_of_expr e =
 *)
 let rec pretty_trace e (s: store) stepper =
   Printf.printf "%s" (string_of_expr e);
-  let (arr, _) = s in
   Printf.printf "\nstore: ";
-  List.iter (fun (x,e) -> Printf.printf "%i->%s " (x) (string_of_expr e)) arr;
+  IntMap.iter (fun x e -> Printf.printf "%i->%s " (x) (string_of_expr e)) s;
 
   if stepper then ignore (read_line ()) else ();
   if is_val e then (
