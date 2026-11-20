@@ -35,3 +35,5 @@ let%test "PROL" = return_string (parse (string_of_file "../examples/proliferate.
 let%test "FLIP" = return_string (parse (string_of_file "../examples/flip.catml")) empty_store = "False"
 let%test "ADDI" = return_string (parse (string_of_file "../examples/addi.catml")) empty_store = "5"
 let%test "ADDI" = return_string (parse (string_of_file "../examples/example.catml")) empty_store = "105"
+let%test "UNRE" = return_string (parse (string_of_file "../examples/unreadable.catml")) empty_store = "False"
+let%test "EVEN" = return_string (parse (string_of_file "../examples/even.catml")) empty_store = "False"

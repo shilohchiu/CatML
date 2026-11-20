@@ -1,0 +1,3 @@
+Let even = Fix Int->Bool f. x ->
+    If x = 0 Then False
+    Else (Not (f (x + −1))) In even 5

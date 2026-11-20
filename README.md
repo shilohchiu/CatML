@@ -1,6 +1,6 @@
 # Assignment 8, CS3250
 
-This repository contains Rustum and Shiloh's implementation of CatML, an ML variant used at UVM for CS3250.
+This repository contains Rustum and Shiloh's implementation of CatML, an ML variant used at UVM for CS3250. This implementation of CatML uses mutable references and supports file I/O.
 
 ## Building this repository with `dune`
 
@@ -150,7 +150,7 @@ Really cool unique location/memory address model, where `addr` is an int.
 #### Parser tests
 Many of these test functions are taken from written problems in class or on BrightSpace.
 
-| Test name | Checks for | Input | ExpectedOutput |
+| Test name | Checks for | Input | Expected Output |
 | :--- | :--- | :--- | :--- |
 | **APP_ASSOC** | `Application` rule should be left associative | `"f 10 20 30 40"` | `App(App (App (App (Var "f", Int 10), Int 20), Int 30), Int 40)` |
 | **APP_PREC1** | `Application` has higher precedence than `PLUS`, `LET`, `FUN` | `"Let f = (Fun Int y -> 1 + y) In (f 10) + (f 11)"` | `Let("f", Fun(INT, "y", Plus(Int(1), Var("y"))),Plus(App(Var "f",Int 10), App(Var "f", Int 11)))` |
@@ -165,15 +165,19 @@ Many of these test functions are taken from written problems in class or on Brig
 
 To test evaluation, we had to wrote a new statement that returns a string instead of simply printing it out. These tests also take the output of `parse` as a function argument. These take advantage of file i/o.
 
-| Test name | Checks for | Input | ExpectedOutput |
+| Test name | Checks for | Input | Expected Output |
 | :--- | :--- | :--- | :--- |
 | **FACT** |  `fact` functionality defined in `examples/factorial.catml` is correct | `(parse (string_of_file "../examples/factorial.catml")) empty_store` | `"120"` |
 | **PROL** | Checks that updating `int` vals in store works | `(parse (string_of_file "../examples/proliferate.catml")) empty_store` | `"256"` |
 | **FLIP** | Checks that the `flip` function we defined in class works correctly *(mutable references!!!)* | `(parse (string_of_file "../examples/flip.catml")) empty_store` | `"False"` |
 | **ADDI** | Simulates `addi` operation in RISCV - add int values in two registers and store to a third register (just for fun) | `(parse (string_of_file "../examples/addi.catml")) empty_store` | `"5"` |
 | **EXAM** | tests the `example.catml` file we got with the assignment | `(parse (string_of_file "../examples/example.catml")) empty_store` | `"105"` |
+| **UNRE** | Check if Let statements reduce before assignment correctly | `(parse (string_of_file "../examples/unreadable.catml"))` | `False` |
+|  |  |  |  |
 
 1. Any feedback on the structure of this assignment?
+
+- Fun assignment that should be assigned in future semesters!
 
 - More explanation with dune/menhir would have been good! (`%prec` especially)
 
