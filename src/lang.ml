@@ -51,6 +51,17 @@ type store = (addr * expr) list * addr
 (* empty_store : store *)
 let empty_store : store = ([], 1)
 
+let rec store_lookup ((s, counter), l) : expr option =
+  match s with
+  | [] -> None
+  | (y, v) :: s' -> if l = y then Some v else store_lookup ((s', counter), l)
+
+let extend_store ((s, counter), l, v) : store =
+  ((l, v) :: s, counter)
+
+let new_loc ((s, counter) : store) : (addr * store) =
+  (counter, (s, counter + 1))
+
 (*
   is_val : expr -> bool
   in : AST [[e]]
@@ -105,18 +116,6 @@ let rec subst (x, v, e) : expr =
       if x = y || x = f then Fun (t, y, e1) else Fun (t, y, subst (x, v, e1))
 
 type step_result = Step of expr * store | NotReducible
-
-
-let rec store_lookup ((s, counter), l) : expr option =
-  match s with
-  | [] -> None
-  | (y, v) :: s' -> if l = y then Some v else store_lookup ((s', counter), l)
-
-let extend_store ((s, counter), l, v) : store =
-  ((l, v) :: s, counter)
-
-let new_loc ((s, counter) : store) : (addr * store) =
-  (counter, (s, counter + 1))
 
 (*
    step : expr -> step_result
