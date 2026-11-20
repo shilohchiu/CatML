@@ -1,0 +1,1 @@
+First((Fun Int x  -> x + 2), 2 + 2)

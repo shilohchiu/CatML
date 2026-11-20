@@ -172,8 +172,11 @@ To test evaluation, we had to wrote a new statement that returns a string instea
 | **FLIP** | Checks that the `flip` function we defined in class works correctly *(mutable references!!!)* | `(parse (string_of_file "../examples/flip.catml")) empty_store` | `"False"` |
 | **ADDI** | Simulates `addi` operation in RISCV - add int values in two registers and store to a third register (just for fun) | `(parse (string_of_file "../examples/addi.catml")) empty_store` | `"5"` |
 | **EXAM** | tests the `example.catml` file we got with the assignment | `(parse (string_of_file "../examples/example.catml")) empty_store` | `"105"` |
-| **UNRE** | Check if Let statements reduce before assignment correctly | `(parse (string_of_file "../examples/unreadable.catml"))` | `False` |
-|  |  |  |  |
+| **UNRE** | Check if Let statements reduce before assignment correctly | `(parse (string_of_file "../examples/unreadable.catml")) empty_store` | `False` |
+| **EVEN** |  |  |  |
+| **FIRST** | Checks that functions are values, and first should return the function | `(parse (string_of_file "../examples/first.catml")) empty_store` | `"Fun (x : Int) -> (x + 2)"` |
+| **SECOND** | Should return `"Unit"` because UNIT is recognized as a value. | `return_string (parse (string_of_file "../examples/second.catml")) empty_store` | `"Unit"` |
+| **IF_THEN_ELSE** | `Let` works with `If` statements. | `return_string (parse (string_of_file "../examples/second.catml")) empty_store` | `"Unit"` |
 
 1. Any feedback on the structure of this assignment?
 

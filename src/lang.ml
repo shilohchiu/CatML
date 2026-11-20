@@ -412,12 +412,12 @@ let rec type_of_expr (g, e) : arith_type option =
 
 let rec string_of_type t = 
   match t with 
-  | BOOL -> "bool"
-  | INT -> "int"
+  | BOOL -> "Bool"
+  | INT -> "Int"
   | PAIR (t1, t2) -> let s1 = string_of_type t1 in let s2 = string_of_type t2 in "(" ^ s1 ^ "," ^ s2 ^ ")"
   | FUN (t1, t2) -> let s1 = string_of_type t1 in let s2 = string_of_type t2 in "(" ^ s1 ^ "->" ^ s2 ^ ")"
-  | UNIT -> "unit"
-  | REF t -> "ref (" ^ string_of_type t ^ ")"
+  | UNIT -> "Unit"
+  | REF t -> "Ref (" ^ string_of_type t ^ ")"
 
 (*
   string_of_expr : expr -> string
