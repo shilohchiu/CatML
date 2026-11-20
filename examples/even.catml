@@ -1,3 +1,7 @@
-Let even = Fix Int->Bool f. x ->
-    If x = 0 Then False
-    Else (Not (f (x + −1))) In even 5
+Let IsEven = Fix (Int -> Bool) f.x ->
+  If x = 0 Then
+    True
+  Else
+    Not (f (x + -1))
+In
+  IsEven 101
