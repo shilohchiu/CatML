@@ -1,0 +1,7 @@
+Let IsEven = Fix (Int -> Bool) f.x ->
+  If x = 0 Then
+    True
+  Else
+    Not (f (x + -1))
+In
+  IsEven 101

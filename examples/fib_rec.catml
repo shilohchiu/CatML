@@ -1,0 +1,8 @@
+Let fib = Fix (Int -> Int) f.x -> (
+  If x = 0 Then 1
+  Else If x = 1 Then 1
+  Else f (x + -1) + f (x + -2)
+)
+In (
+  fib 8
+)
