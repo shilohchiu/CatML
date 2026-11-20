@@ -61,8 +61,14 @@ You can also access the project modules by running `dune utop`, which will build
 The `dune-project` plaintext file at the top level tells dune how to build your project. The file `src/dune` tells dune the name of the library (`CatML`) and the fact that we have a ocamllex file `lexer.mll` and a menhir parser specification file `parser.mly` in the `src` subdirectory.
 
 ```
-(library (name CatML))
-(menhir (modules parser))
+(library (name CatML)
+  (inline_tests(deps (glob_files ../examples/*)))
+  (preprocess (pps ppx_inline_test)))
+
+(menhir (modules parser) (explain true))
+
+
+
 (ocamllex lexer)
 ```
 
