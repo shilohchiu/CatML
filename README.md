@@ -131,11 +131,11 @@ capitalized correctly (i.e., the parser will recognize `run_string "Let f=2 In 2
 but not `run_string "Let f=2 in 2+f";;`).
 
 
-1. Did you implement any of the extra credit features? Briefly summarize your work.
+## Extra Credit
 
 ### Mutable References
 
-**MUTABLE REFERENCES!!!**: syntactic sugar where we don't need to implement the semicolon in the lexer.
+**MUTABLE REFERENCES!!!**: Type checking and evaluation, syntactic sugar where we don't need to implement the semicolon in the lexer.
 
 This can be tested using: `run "examples/mut.catml";;` in `dune utop` (after calling `open CatML.Main;;` and `open CatML.Lang;;`)
 
@@ -143,8 +143,9 @@ Really cool unique location/memory address model, where `addr` is an int.
 
 ### Testing
 
-- used `ppx_inline_test` to add inline test cases. run `opam install ppx_inline_test` in command line. The inline testcases are in `main.ml`.
+- used `ppx_inline_test` to add inline test cases & modified `dune` file to support. run `opam install ppx_inline_test` in command line. The inline testcases are in `main.ml`. Tested `parser` and output of a new helper function that returns a string instead of prints them.
 - to run the tests, you can call  `dune runtest`. If the functions behave as expected, there will be no output, but you can also do `dune runtest --verbose` to see tests running.
+- Also documented tests
 
 #### Parser tests
 Many of these test functions are taken from written problems in class or on BrightSpace.
