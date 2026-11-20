@@ -1,7 +1,5 @@
 # Assignment 8, CS3250
 
-TODO: Update this README and fill out the reflection questions.
-
 This repository contains Rustum and Shiloh's implementation of CatML, an ML variant used at UVM for CS3250.
 
 ## Building this repository with `dune`
@@ -109,12 +107,44 @@ Fun Int x -> x + x
 Fix (Int -> Int) f.x -> x
 ```
 
+Parser is case sensitive - when running strings, please make sure they are 
+capitalized correctly (i.e., the parser will recognize `run_string "Let f=2 In 2+f";;` 
+but not `run_string "Let f=2 in 2+f";;`).
 
-4. Did you implement any of the extra credit features? Briefly summarize your work.
 
-**MUTABLE REFERENCES!!!**: syntactic sugar where we don't need to implement the semicolon in the lexer
+1. Did you implement any of the extra credit features? Briefly summarize your work.
 
-5. Any feedback on the structure of this assignment?
+### Mutable References
+
+**MUTABLE REFERENCES!!!**: syntactic sugar where we don't need to implement the semicolon in the lexer.
+
+Really cool unique location/memory address model, where `addr` is an int.
+
+### Testing
+
+- used `ppx_inline_test` to add inline test cases. run `opam install ppx_inline_test` in command line. The inline testcases are in `main.ml`.
+- to run the tests, you can call  `dune runtest`. If the functions behave as expected, there will be no output, but you can also do `dune runtest --verbose` to see tests running.
+
+Many of these test functions are taken from written problems in class or on BrightSpace.
+
+**Parser tests**
+| Test name | Checks for | Input | ExpectedOutput |
+| :--- | :--- | :--- | :--- |
+| **APP_ASSOC** | `Application` rule should be left associative | `"f 10 20 30 40"` | `App(App (App (App (Var "f", Int 10), Int 20), Int 30), Int 40)` |
+| **APP_PREC1** | `Application` has higher precedence than `PLUS`, `LET`, `FUN` | `"Let f = (Fun Int y -> 1 + y) In (f 10) + (f 11)"` | `Let("f", Fun(INT, "y", Plus(Int(1), Var("y"))),Plus(App(Var "f",Int 10), App(Var "f", Int 11)))` |
+| **APP_PREC2** | `Application` rule needs parentheses around  `Fix` exprs when application is being applied to the entire Fix, as precedence is higher for  `Application`. Parser should interpret two `App` exprs where `Plus(Var "x", Int 1)` is applied to `"m"` first | `"Fix Int->Int m.x -> m (x+1)1"` | `Fix(FUN(INT,INT),"m","x",App(App(Var"x",Int 1), Int 1))` |
+| **APP_PAREN_PREC** | Adding parenthesis around exprs should change the precendence - so the parser will interpret `Int 1` as being applied to the entire `Fix` | `"(Fix Int->Int m.x -> m (x+1))1"` | `App(Fix(FUN(INT,INT),"m","x",App(Var "m", Plus(Var "x", Int 1))), Int 1)` |
+| **APP_PAREN_ASSOC** | Test changing `App` from left to right associative | `"(f (f (f 2)))"` | `App(Var "f",App(Var "f",App(Var "f",Int 2)))` |
+
+To test evaluation, we had to write a new statement that 
+**Evaluation tests**
+| Test name | Checks for | Input | ExpectedOutput |
+| :--- | :--- | :--- | :--- |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+1. Any feedback on the structure of this assignment?
 
 - More explanation with dune/menhir would have been good! (`%prec` especially)
 

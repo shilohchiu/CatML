@@ -73,9 +73,9 @@ expr:
   | LPAREN; RPAREN { Unit }
   | LPAREN; e=expr; RPAREN {e}
   (* pair *)
-  | LPAREN; e1=expr; COMMA; e2=expr; RPAREN {Pair(e1,e2)}
+  | LPAREN; e1=expr; COMMA; e2=expr; RPAREN {Pair(e1, e2)}
   (* fun *)
-  | FUN; t = arith_type; x = ID; ARROW; e=expr {Fun(t, x,e)}
+  | FUN; t = arith_type; x = ID; ARROW; e=expr {Fun(t, x, e)}
   (* application *)
   | e1 = expr; e2 = expr { App(e1, e2) } %prec APP 
   (* fix *)

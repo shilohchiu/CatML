@@ -1,5 +1,9 @@
-(library (name CatML))
+(library (name CatML)
+(inline_tests)
+  (preprocess (pps ppx_inline_test)))
 
 (menhir (modules parser) (explain true))
+
+
 
 (ocamllex lexer)
