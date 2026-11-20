@@ -1,0 +1,6 @@
+Let x = Ref 2 In 
+Let y = Ref 3 In
+Let z = Ref 0 In
+Let addi = Fun () _ -> z := !x + !y In
+  addi () ;
+  !z

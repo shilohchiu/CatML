@@ -483,6 +483,15 @@ let rec execute e s =
     | NotReducible -> Printf.printf "(Bad, Stuck Expression)"
     | Step (e',s') -> execute e' s'
 
+(* used for test suite to check that evaluated outputs 
+are as expected *)
+let rec return_string e s =
+  if is_val e then string_of_expr e
+  else
+    match step e s with
+    | NotReducible -> "(Bad, Stuck Expression)"
+    | Step (e',s') -> return_string e' s'
+
 (*
   stepper : expr -> ()
   in : AST [[e]]

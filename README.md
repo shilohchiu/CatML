@@ -22,6 +22,16 @@ $ eval $(opam config env)
 $ dune --version
 ```
 
+#### Install `ppx_inline_test`
+
+Run in command-line:
+
+```
+$ opam install ppx_inline_test
+```
+
+To run our tests, run `dune runtest`. No output means all tests passed, but please do reference the [Testing](#Testing) section.
+
 ### Build the project
 
 With `dune` installed, you can build the project by running `dune build` from the command line.
@@ -118,6 +128,8 @@ but not `run_string "Let f=2 in 2+f";;`).
 
 **MUTABLE REFERENCES!!!**: syntactic sugar where we don't need to implement the semicolon in the lexer.
 
+This can be tested using: `run "examples/mut.catml";;` in `dune utop` (after calling `open CatML.Main;;` and `open CatML.Lang;;`)
+
 Really cool unique location/memory address model, where `addr` is an int.
 
 ### Testing
@@ -135,14 +147,17 @@ Many of these test functions are taken from written problems in class or on Brig
 | **APP_PREC2** | `Application` rule needs parentheses around  `Fix` exprs when application is being applied to the entire Fix, as precedence is higher for  `Application`. Parser should interpret two `App` exprs where `Plus(Var "x", Int 1)` is applied to `"m"` first | `"Fix Int->Int m.x -> m (x+1)1"` | `Fix(FUN(INT,INT),"m","x",App(App(Var"x",Int 1), Int 1))` |
 | **APP_PAREN_PREC** | Adding parenthesis around exprs should change the precendence - so the parser will interpret `Int 1` as being applied to the entire `Fix` | `"(Fix Int->Int m.x -> m (x+1))1"` | `App(Fix(FUN(INT,INT),"m","x",App(Var "m", Plus(Var "x", Int 1))), Int 1)` |
 | **APP_PAREN_ASSOC** | Test changing `App` from left to right associative | `"(f (f (f 2)))"` | `App(Var "f",App(Var "f",App(Var "f",Int 2)))` |
+| **LET_VAR** | Let parses correctly w/o parentheses | `"Let f = 2 In f + 2"` | `Let("f",Int 2,Plus(Var "f", Int 2))` |
 
-To test evaluation, we had to write a new statement that 
+To test evaluation, we had to wrote a new statement that returns a string instead of simply printing it out. These tests also take the output of `parse` as a function argument.
+
 **Evaluation tests**
 | Test name | Checks for | Input | ExpectedOutput |
 | :--- | :--- | :--- | :--- |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+| **FACTL** |  `fact` functionality defined in `examples/factorial.catml` is correct | `(parse (string_of_file "../examples/factorial.catml")) empty_store` | `"120"` |
+| **PROL** | Checks that updating `int` vals in store works | `(parse (string_of_file "../examples/proliferate.catml")) empty_store` | `"256"` |
+| **FLIP** | Checks that the `flip` function we defined in class works correctly *(mutable references!!!)* | `(parse (string_of_file "../examples/flip.catml")) empty_store` | `"False"` |
+| **ADDI** | Simulates `addi` operation in RISCV - add int values in two registers and store to a third register (just for fun) | `(parse (string_of_file "../examples/addi.catml")) empty_store` | `"5"` |
 
 1. Any feedback on the structure of this assignment?
 

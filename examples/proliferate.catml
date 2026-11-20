@@ -1,0 +1,6 @@
+Let x = Ref 2 In
+Let proliferate = Fun () _ -> x := !x * !x  In
+  proliferate () ;
+  proliferate () ;
+  proliferate () ;
+  !x

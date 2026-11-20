@@ -12,6 +12,7 @@ let%test "APP_PREC2" = parse "Fix Int->Int m.x -> m (x+1)1" = Fix (FUN(INT,INT),
 let%test "APP_PAREN_PREC" = parse "(Fix Int->Int m.x -> m (x+1))1" = App(Fix(FUN(INT,INT),"m","x",App(Var "m", Plus(Var "x", Int 1))), Int 1)
 let%test "APP_PAREN_ASSOC" = parse "(f (f (f 2)))" = App(Var "f",App(Var "f",App(Var "f",Int 2)))
 (* let parsing *)
+let%test "LET_VAR" = parse "Let f = 2 In f + 2" = Let("f",Int 2,Plus(Var "f", Int 2))
 
 
 
@@ -28,4 +29,8 @@ let run (file_name : string) =
   run_string (string_of_file file_name)
 
 
-  (* evaluation tests *)
+(* evaluation tests *)
+let%test "FACT" = return_string (parse (string_of_file "../examples/factorial.catml")) empty_store = "120"
+let%test "PROL" = return_string (parse (string_of_file "../examples/proliferate.catml")) empty_store = "256"
+let%test "FLIP" = return_string (parse (string_of_file "../examples/flip.catml")) empty_store = "False"
+let%test "ADDI" = return_string (parse (string_of_file "../examples/addi.catml")) empty_store = "5"

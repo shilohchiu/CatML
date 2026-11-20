@@ -1,0 +1,12 @@
+Let x = Ref 0 In
+Let y = Ref 1 In
+Let z = Ref 0 In
+Let counter = Ref 10 In
+Let fib = Fun () _ -> z := (!x + !y)  In
+Let update_x = Fun () _ -> x := !y In
+Let update_y = Fun () _ -> y := !z In
+Let update_counter = Fun () _ -> z := !z + 1 In
+If (!counter = 15) Then !z Else (
+  
+  update_counter () 
+)
