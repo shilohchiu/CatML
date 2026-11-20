@@ -376,7 +376,7 @@ let rec type_of_expr (g, e) : arith_type option =
   (* Type of Fun *)
   | Fun (t, x, e1) ->
       begin match type_of_expr (extend (g, x, t), e1) with
-      | Some t1 -> if t1 = t then Some (FUN (t, t1)) else None
+      | Some t_out -> Some (FUN (t, t_out))
       | _ -> None
       end
   (* Type of App *)
