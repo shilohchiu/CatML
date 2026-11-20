@@ -234,9 +234,17 @@ let rec step (e : expr) (s : store) : step_result =
       end
   (* Computational reduction for First and Second *)
   | First (Pair (e1, e2)) -> Step (e1,s)
-  | First _ -> NotReducible
+  | First e1 ->
+      begin match step e1 s with
+      | Step(e1',s) -> Step (First e1', s)
+      | NotReducible -> NotReducible
+      end
   | Second (Pair (e1, e2)) -> Step (e2,s)
-  | Second _ -> NotReducible
+  | Second e1 ->
+      begin match step e1 s with
+      | Step(e1',s) -> Step (Second e1', s)
+      | NotReducible -> NotReducible
+      end
   (* Step for Fun *)
   | Fun _ -> NotReducible
   (* Step for Fix *)
