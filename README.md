@@ -1,6 +1,6 @@
 # Assignment 8, CS3250
 
-This repository contains Rustum and Shiloh's implementation of CatML, an ML variant used at UVM for CS3250. This implementation of CatML uses mutable references and supports file I/O.
+This repository contains Rustum and Shiloh's implementation of CatML, an ML variant used at UVM for CS3250. This type-safe implementation of CatML fully supports mutable references (and sequencing and unit types).
 
 ## Building this repository with `dune`
 
