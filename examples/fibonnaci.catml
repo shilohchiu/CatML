@@ -5,8 +5,10 @@ Let counter = Ref 10 In
 Let fib = Fun () _ -> z := (!x + !y)  In
 Let update_x = Fun () _ -> x := !y In
 Let update_y = Fun () _ -> y := !z In
-Let update_counter = Fun () _ -> z := !z + 1 In
-If (!counter = 15) Then !z Else (
-  
+Let update_counter = Fun () _ -> z := !z + -1 In
+If (!counter = 0) Then !z Else (
+  update_x () ;
+  update_y () ;
+  fib () ;
   update_counter () 
 )

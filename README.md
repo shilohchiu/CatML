@@ -89,9 +89,12 @@ In the `examples` directory I have included two sample CatML programs. You shoul
 2. `open CatML.Main;;` in dune utop
 3. `open CatML.Lang;;` in dune utop
 4. To run:
+  
    a. **FILE**: `run "<path>/<to>/<filename>";;` will read a `.catml` file and run it.
 
    b. **STRING**: `run_string "<string written in CatML>";;` will read a string and run it. (Note that `run` calls `run_string`)
+
+   c. **INLINE TEST SUITE**: `dune runtest`
 
 
 
@@ -154,10 +157,11 @@ To test evaluation, we had to wrote a new statement that returns a string instea
 **Evaluation tests**
 | Test name | Checks for | Input | ExpectedOutput |
 | :--- | :--- | :--- | :--- |
-| **FACTL** |  `fact` functionality defined in `examples/factorial.catml` is correct | `(parse (string_of_file "../examples/factorial.catml")) empty_store` | `"120"` |
+| **FACT** |  `fact` functionality defined in `examples/factorial.catml` is correct | `(parse (string_of_file "../examples/factorial.catml")) empty_store` | `"120"` |
 | **PROL** | Checks that updating `int` vals in store works | `(parse (string_of_file "../examples/proliferate.catml")) empty_store` | `"256"` |
 | **FLIP** | Checks that the `flip` function we defined in class works correctly *(mutable references!!!)* | `(parse (string_of_file "../examples/flip.catml")) empty_store` | `"False"` |
 | **ADDI** | Simulates `addi` operation in RISCV - add int values in two registers and store to a third register (just for fun) | `(parse (string_of_file "../examples/addi.catml")) empty_store` | `"5"` |
+| **EXAM** | tests the `example.catml` file we got with the assignment | `(parse (string_of_file "../examples/example.catml")) empty_store` | `"105"` |
 
 1. Any feedback on the structure of this assignment?
 
