@@ -48,12 +48,8 @@ open Lang
 %left TIMES
 
 %left FIRST SECOND REF DEREF NOT
-%nonassoc ID INT TRUE FALSE LPAREN VAR
+%nonassoc ID INT TRUE FALSE LPAREN
 %left APP
-
-
-
-
 
 %start <Lang.expr> prog
 
@@ -78,7 +74,7 @@ expr:
   (* pair *)
   | LPAREN; e1=expr; COMMA; e2=expr; RPAREN {Pair(e1, e2)}
   (* fun *)
-  | FUN; t = arith_type; x = ID; ARROW; e=expr {Fun(t, x, e)}
+  | FUN; t = catml_type; x = ID; ARROW; e=expr {Fun(t, x, e)}
   (* application *)
   | e1 = expr; e2 = expr { App(e1, e2) } %prec APP 
   (* fix *)
@@ -88,7 +84,7 @@ expr:
   (* second *)
   | SECOND; e = expr { Second(e) }
   (* fix *)
-  | FIX; t=arith_type; f=ID; DOT; x=ID; ARROW; e=expr {Fix(t,f,x,e)}
+  | FIX; t=catml_type; f=ID; DOT; x=ID; ARROW; e=expr {Fix(t,f,x,e)}
   (* Mutable refs *)
   | REF; e = expr { Ref(e) }
   | DEREF; e = expr { Deref(e) }
@@ -97,11 +93,20 @@ expr:
   | e1 = expr; SEMICOLON; e2 = expr { Let("<ghost>", e1, e2) }
   ;
 
-arith_type:
+catml_type:
+  | t = fun_type { t }
+
+fun_type:
+  | t1=pair_type; ARROW; t2=fun_type { FUN(t1,t2) }
+  | t = pair_type { t }
+
+pair_type:
+  | t1=simp_type; TIMES; t2=pair_type { PAIR(t1,t2) }
+  | t = simp_type { t }
+
+simp_type:
   | INT_TYPE { INT }
   | BOOL_TYPE { BOOL }
-  | t1=arith_type; TIMES; t2=arith_type; { PAIR(t1,t2) }
-  | t1=arith_type; ARROW; t2=arith_type; { FUN(t1,t2) }
-  | REF; t=arith_type { REF (t)  }
+  | REF; t=simp_type { REF (t)  }
   | LPAREN; RPAREN { UNIT }
-  | LPAREN; t=arith_type; RPAREN { t }
+  | LPAREN; t=catml_type; RPAREN { t }
