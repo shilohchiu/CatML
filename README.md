@@ -140,9 +140,9 @@ Really cool unique location/memory address model, where `addr` is an int.
 - used `ppx_inline_test` to add inline test cases. run `opam install ppx_inline_test` in command line. The inline testcases are in `main.ml`.
 - to run the tests, you can call  `dune runtest`. If the functions behave as expected, there will be no output, but you can also do `dune runtest --verbose` to see tests running.
 
+#### Parser tests
 Many of these test functions are taken from written problems in class or on BrightSpace.
 
-**Parser tests**
 | Test name | Checks for | Input | ExpectedOutput |
 | :--- | :--- | :--- | :--- |
 | **APP_ASSOC** | `Application` rule should be left associative | `"f 10 20 30 40"` | `App(App (App (App (Var "f", Int 10), Int 20), Int 30), Int 40)` |
@@ -152,9 +152,12 @@ Many of these test functions are taken from written problems in class or on Brig
 | **APP_PAREN_ASSOC** | Test changing `App` from left to right associative | `"(f (f (f 2)))"` | `App(Var "f",App(Var "f",App(Var "f",Int 2)))` |
 | **LET_VAR** | Let parses correctly w/o parentheses | `"Let f = 2 In f + 2"` | `Let("f",Int 2,Plus(Var "f", Int 2))` |
 
-To test evaluation, we had to wrote a new statement that returns a string instead of simply printing it out. These tests also take the output of `parse` as a function argument.
 
-**Evaluation tests**
+
+#### Evaluation tests
+
+To test evaluation, we had to wrote a new statement that returns a string instead of simply printing it out. These tests also take the output of `parse` as a function argument. These take advantage of file i/o.
+
 | Test name | Checks for | Input | ExpectedOutput |
 | :--- | :--- | :--- | :--- |
 | **FACT** |  `fact` functionality defined in `examples/factorial.catml` is correct | `(parse (string_of_file "../examples/factorial.catml")) empty_store` | `"120"` |
